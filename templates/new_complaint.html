@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}New complaint{% endblock %}
+{% block content %}
+<div class="breadcrumb">
+  <a href="{{ url_for('my_complaints') }}">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    My complaints
+  </a>
+  <span>/</span>
+  <span>New complaint</span>
+</div>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Submit a new complaint</h1>
+    <p class="page-subtitle">Provide accurate location details so maintenance staff can resolve the issue quickly.</p>
+  </div>
+</div>
+
+<form method="post" class="card narrow">
+  <input type="hidden" name="token" value="{{ token }}">
+  <div class="field">
+    <label for="category_id">Category</label>
+    <select id="category_id" name="category_id">
+      {% for cat in categories %}
+        <option value="{{ cat.id }}" {% if request.form.category_id == cat.id|string %}selected{% endif %}>{{ cat.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="field">
+    <div class="field-head">
+      <label for="location">Location</label>
+      <span class="char-count" id="loc-count">0 / 100</span>
+    </div>
+    <input id="location" name="location" maxlength="100" placeholder="e.g. Science Block, Room 12" value="{{ request.form.location }}" required>
+  </div>
+
+  <div class="field">
+    <div class="field-head">
+      <label for="description">Description</label>
+      <span class="char-count" id="desc-count">0 / 500</span>
+    </div>
+    <textarea id="description" name="description" rows="5" maxlength="500" placeholder="Describe what is broken, unsafe, or needs attention..." required>{{ request.form.description }}</textarea>
+  </div>
+
+  <p class="muted" style="margin:0;">All fields are required. Once submitted, your complaint enters the Pending queue.</p>
+
+  <div class="form-actions">
+    <button class="primary" type="submit">Submit complaint</button>
+    <a class="btn btn-secondary" href="{{ url_for('my_complaints') }}">Cancel</a>
+  </div>
+</form>
+
+<script>
+function bindCounter(inputId, countId, max) {
+  const el = document.getElementById(inputId);
+  const out = document.getElementById(countId);
+  const update = () => { out.textContent = el.value.length + ' / ' + max; };
+  el.addEventListener('input', update);
+  update();
+}
+bindCounter('location', 'loc-count', 100);
+bindCounter('description', 'desc-count', 500);
+</script>
+{% endblock %}

@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}All complaints{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">All complaints</h1>
+    <p class="page-subtitle">Review incoming campus facility reports, assign actions, and track resolutions.</p>
+  </div>
+  <a class="btn btn-secondary" href="{{ url_for('summary') }}">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+    View summary
+  </a>
+</div>
+
+<section class="stats-grid" aria-label="Complaint overview">
+  <div class="stat-card accent-slate">
+    <span class="stat-label">Total Complaints</span>
+    <span class="stat-value">{{ status_counts['All'] }}</span>
+  </div>
+  <div class="stat-card accent-amber">
+    <span class="stat-label">Pending Review</span>
+    <span class="stat-value">{{ status_counts['Pending'] }}</span>
+  </div>
+  <div class="stat-card accent-blue">
+    <span class="stat-label">In Progress</span>
+    <span class="stat-value">{{ status_counts['In Progress'] }}</span>
+  </div>
+  <div class="stat-card accent-green">
+    <span class="stat-label">Resolved</span>
+    <span class="stat-value">{{ status_counts['Resolved'] }}</span>
+  </div>
+</section>
+
+<div class="toolbar">
+  <div class="toolbar-row">
+    <nav class="filters" aria-label="Filter by status">
+      {% for f in filters %}
+        <a href="{{ url_for('all_complaints', status=f, category=selected_cat, q=query) }}" class="filter-tab {% if f == selected %}on{% endif %}" {% if f == selected %}aria-current="page"{% endif %}>
+          <span>{{ f }}</span>
+          <span class="filter-count">{{ status_counts[f] }}</span>
+        </a>
+      {% endfor %}
+    </nav>
+
+    <form method="get" action="{{ url_for('all_complaints') }}" class="search-form">
+      <input type="hidden" name="status" value="{{ selected }}">
+      <div class="search-input-wrap">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" name="q" value="{{ query }}" placeholder="Search ID, student, location..." aria-label="Search complaints">
+      </div>
+      <select name="category" aria-label="Filter by category" onchange="this.form.submit()">
+        <option value="All" {% if selected_cat == 'All' %}selected{% endif %}>All categories</option>
+        {% for cat in categories %}
+          <option value="{{ cat.name }}" {% if selected_cat == cat.name %}selected{% endif %}>{{ cat.name }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+      {% if selected != 'All' or selected_cat != 'All' or query %}
+        <a href="{{ url_for('all_complaints') }}" class="btn btn-secondary btn-sm">Reset</a>
+      {% endif %}
+    </form>
+  </div>
+</div>
+
+<div class="table-card">
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Student</th>
+          <th>Category</th>
+          <th>Location</th>
+          <th>Description</th>
+          <th>Submitted</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for r in rows %}
+        <tr>
+          <td><span class="id-badge">#{{ r.id }}</span></td>
+          <td><strong>{{ r.student }}</strong></td>
+          <td><span class="cat-badge">{{ r.category }}</span></td>
+          <td>{{ r.location }}</td>
+          <td class="desc-cell">{{ r.description }}</td>
+          <td class="date-cell">{{ r.created_at }}</td>
+          <td><span class="chip {{ r.status|replace(' ', '-')|lower }}">{{ r.status }}</span></td>
+          <td>
+            <a class="btn btn-secondary btn-sm" href="{{ url_for('detail', complaint_id=r.id) }}">
+              Review
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </a>
+          </td>
+        </tr>
+      {% else %}
+        <tr>
+          <td colspan="8" class="empty-state">
+            <div class="empty-state-inner">
+              <div class="empty-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              </div>
+              <strong>No complaints match your filters</strong>
+              <span class="muted">Try clearing your search query or switching back to All complaints.</span>
+              {% if selected != 'All' or selected_cat != 'All' or query %}
+                <a class="btn btn-secondary btn-sm" href="{{ url_for('all_complaints') }}">Clear filters</a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

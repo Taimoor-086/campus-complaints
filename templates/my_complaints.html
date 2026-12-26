@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}My complaints{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">My complaints</h1>
+    <p class="page-subtitle">Track the status and administration remarks for issues you have reported.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('new_complaint') }}">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    New complaint
+  </a>
+</div>
+
+<section class="stats-grid" aria-label="Complaint summary">
+  <div class="stat-card accent-slate">
+    <span class="stat-label">Total Submitted</span>
+    <span class="stat-value">{{ rows|length }}</span>
+  </div>
+  <div class="stat-card accent-amber">
+    <span class="stat-label">Pending</span>
+    <span class="stat-value">{{ counts['Pending'] }}</span>
+  </div>
+  <div class="stat-card accent-blue">
+    <span class="stat-label">In Progress</span>
+    <span class="stat-value">{{ counts['In Progress'] }}</span>
+  </div>
+  <div class="stat-card accent-green">
+    <span class="stat-label">Resolved</span>
+    <span class="stat-value">{{ counts['Resolved'] }}</span>
+  </div>
+</section>
+
+<div class="table-card">
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Category</th>
+          <th>Location</th>
+          <th>Description</th>
+          <th>Submitted</th>
+          <th>Status</th>
+          <th>Admin remark</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for r in rows %}
+        <tr>
+          <td><span class="id-badge">#{{ r.id }}</span></td>
+          <td><span class="cat-badge">{{ r.category }}</span></td>
+          <td><strong>{{ r.location }}</strong></td>
+          <td class="desc-cell">{{ r.description }}</td>
+          <td class="date-cell">{{ r.created_at }}</td>
+          <td><span class="chip {{ r.status|replace(' ', '-')|lower }}">{{ r.status }}</span></td>
+          <td>
+            {% if r.remark %}
+              {{ r.remark }}
+            {% else %}
+              <span class="muted">Not reviewed yet</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr>
+          <td colspan="7" class="empty-state">
+            <div class="empty-state-inner">
+              <div class="empty-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              </div>
+              <strong>No complaints submitted yet</strong>
+              <span class="muted">Report a maintenance or campus facility issue using the New complaint button.</span>
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

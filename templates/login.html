@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block body %}
+<div class="login-shell">
+  <section class="login-hero">
+    <div class="login-hero-inner">
+      <div class="hero-logo-wrap">
+        <img class="hero-logo" src="{{ url_for('static', filename='comsats-logo.png') }}" alt="COMSATS University Islamabad logo">
+        <div class="hero-badge">
+          Campus Operations Portal
+        </div>
+      </div>
+      <h1>Campus Complaint System</h1>
+      <p class="lead">Report campus facility issues in seconds and follow every step from triage to resolution with full accountability.</p>
+      <ul class="feature-list">
+        <li class="feature-item">
+          <span class="feature-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          </span>
+          <div><strong>Structured Issue Reporting</strong><br><span class="feature-desc">Categorized submissions for classrooms, labs, utilities, and IT.</span></div>
+        </li>
+        <li class="feature-item">
+          <span class="feature-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </span>
+          <div><strong>Live Status Tracking</strong><br><span class="feature-desc">Monitor progress from Pending through In Progress to Resolved.</span></div>
+        </li>
+        <li class="feature-item">
+          <span class="feature-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </span>
+          <div><strong>Audit-Ready History</strong><br><span class="feature-desc">Every administrative update includes timestamps and staff remarks.</span></div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="login-panel">
+    <div class="login-card">
+      <div class="card-logo-row">
+        <img class="card-logo" src="{{ url_for('static', filename='comsats-logo.png') }}" alt="COMSATS University Islamabad">
+      </div>
+      <h2>Sign in</h2>
+      <p class="subtitle">Enter your campus credentials to continue.</p>
+      {% include "messages.html" %}
+      <form method="post" class="login-form">
+        <input type="hidden" name="token" value="{{ token }}">
+        <div class="field">
+          <label for="login_id">Login ID</label>
+          <input id="login_id" name="login_id" autocomplete="username" placeholder="e.g. student1 or admin" required autofocus>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="password-wrap">
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+            <button type="button" class="toggle-pw" aria-label="Show password" onclick="const p=document.getElementById('password');p.type=p.type==='password'?'text':'password';">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <button class="primary login-submit" type="submit">Sign in</button>
+      </form>
+
+      <p class="auth-switch">Don't have an account? <a href="{{ url_for('signup') }}">Sign up</a></p>
+
+      <div class="demo-box">
+        <div class="demo-title">Quick Demo Accounts</div>
+        <div class="demo-grid">
+          <button type="button" class="demo-btn" onclick="fillDemo('admin','admin123')">Admin (admin)</button>
+          <button type="button" class="demo-btn" onclick="fillDemo('student1','student123')">Student 1</button>
+          <button type="button" class="demo-btn" onclick="fillDemo('student2','student123')">Student 2</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+<script>
+function fillDemo(id, pw) {
+  document.getElementById('login_id').value = id;
+  document.getElementById('password').value = pw;
+}
+</script>
+{% endblock %}

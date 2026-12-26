@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="card error-wrap">
+  <div class="error-code">{{ code }}</div>
+  <h1>{{ title }}</h1>
+  <p class="muted">{{ message }}</p>
+  <div class="form-actions" style="justify-content:center;">
+    {% if session.user_id %}
+      <a class="btn btn-primary" href="{{ url_for('all_complaints' if session.role == 'admin' else 'my_complaints') }}">Return to dashboard</a>
+    {% else %}
+      <a class="btn btn-primary" href="{{ url_for('login') }}">Go to login</a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

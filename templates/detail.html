@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Complaint {{ c.id }}{% endblock %}
+{% block content %}
+<div class="breadcrumb">
+  <a href="{{ url_for('all_complaints') }}">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    All complaints
+  </a>
+  <span>/</span>
+  <span>Complaint #{{ c.id }}</span>
+</div>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Complaint #{{ c.id }}</h1>
+    <p class="page-subtitle">Submitted on {{ c.created_at }} by {{ c.student }}</p>
+  </div>
+  <span class="chip {{ c.status|replace(' ', '-')|lower }}">{{ c.status }}</span>
+</div>
+
+<div class="columns">
+  <div>
+    <section class="card">
+      <div class="card-header">
+        <h2>Complaint details</h2>
+        <span class="cat-badge">{{ c.category }}</span>
+      </div>
+      <div class="detail-grid">
+        <div class="detail-item">
+          <span class="detail-label">Student</span>
+          <span class="detail-value">{{ c.student }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Location</span>
+          <span class="detail-value">{{ c.location }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Category</span>
+          <span class="detail-value">{{ c.category }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Submitted</span>
+          <span class="detail-value">{{ c.created_at }}</span>
+        </div>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Description</span>
+        <div class="description-box">{{ c.description }}</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>Status history</h2>
+        <span class="muted">{{ history|length }} event{{ '' if history|length == 1 else 's' }}</span>
+      </div>
+      <ul class="timeline">
+        {% for h in history %}
+          <li class="timeline-item">
+            <span class="timeline-dot" aria-hidden="true"></span>
+            <div class="timeline-title">
+              {% if h.old_status %}
+                {{ h.old_status }} &rarr; {{ h.new_status }}
+              {% else %}
+                Submitted as {{ h.new_status }}
+              {% endif %}
+            </div>
+            <div class="timeline-meta">{{ h.who }} &middot; {{ h.changed_at }}</div>
+            {% if h.remark %}
+              <div class="timeline-remark">{{ h.remark }}</div>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+
+  <div>
+    {% if choices %}
+      <form method="post" class="card">
+        <div class="card-header">
+          <h2>Update status</h2>
+        </div>
+        <input type="hidden" name="token" value="{{ token }}">
+        <div class="field">
+          <label for="status">New status</label>
+          <select id="status" name="status">
+            {% for s in choices %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <div class="field-head">
+            <label for="remark">Resolution remark</label>
+            <span class="char-count" id="remark-count">0 / 300</span>
+          </div>
+          <textarea id="remark" name="remark" rows="4" maxlength="300" placeholder="Describe what action was taken or why the status changed..." required></textarea>
+        </div>
+        <p class="muted" style="margin:0;">Remarks are visible to the student who submitted this complaint.</p>
+        <div class="form-actions">
+          <button class="primary" type="submit">Save update</button>
+          <a class="btn btn-secondary" href="{{ url_for('all_complaints') }}">Back</a>
+        </div>
+      </form>
+      <script>
+        (function () {
+          const el = document.getElementById('remark');
+          const out = document.getElementById('remark-count');
+          const update = () => { out.textContent = el.value.length + ' / 300'; };
+          el.addEventListener('input', update);
+          update();
+        })();
+      </script>
+    {% else %}
+      <section class="card closed-card">
+        <div class="closed-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <h2 style="margin:4px 0 0;">Complaint closed</h2>
+        <p class="muted" style="margin:0;">This complaint is marked <strong>{{ c.status }}</strong>. No further status changes are permitted.</p>
+      </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
